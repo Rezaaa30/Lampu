@@ -1,0 +1,379 @@
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 20px;
+  font-family: Arial, sans-serif;
+  background: #f0f0f0;
+}
+
+/* Controls */
+.controls {
+  margin: 12px 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.controls button { 
+  padding: 6px 10px; 
+  cursor: pointer; 
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  transition: background 0.3s;
+}
+
+.controls button:hover {
+  background: #e0e0e0;
+}
+
+/* Stats */
+.stats {
+  display: flex;
+  gap: 20px;
+  margin: 10px 0;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.stat-item span:last-child {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+}
+
+/* Intersection container */
+.intersection {
+  position: relative;
+  width: 640px;
+  height: 640px;
+  background: #e6e6e6;
+  border: 4px solid #666;
+  margin: 12px 0 20px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.road {
+  position: absolute;
+  background: #333;
+}
+
+.road.vertical {
+  width: 140px;
+  height: 100%;
+  left: calc(50% - 70px);
+}
+
+.road.horizontal {
+  height: 140px;
+  width: 100%;
+  top: calc(50% - 70px);
+}
+
+/* Lane markings */
+.road.vertical::before,
+.road.horizontal::before {
+  content: '';
+  position: absolute;
+  opacity: 0.85;
+}
+
+.road.vertical::before {
+  width: 6px;
+  height: 100%;
+  left: calc(50% - 3px);
+  top: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    #fff 0 8px,
+    rgba(255,255,255,0) 8px 16px
+  );
+}
+
+.road.horizontal::before {
+  height: 6px;
+  width: 100%;
+  top: calc(50% - 3px);
+  left: 0;
+  background: repeating-linear-gradient(
+    to right,
+    #fff 0 8px,
+    rgba(255,255,255,0) 8px 16px
+  );
+}
+
+/* Stop lines */
+.stop-line { 
+  position: absolute; 
+  background: #fff; 
+  z-index: 1;
+}
+.stop-north { width: 60px; height: 4px; left: calc(50% - 30px); top: calc(50% - 140px); }
+.stop-south { width: 60px; height: 4px; left: calc(50% - 30px); bottom: calc(50% - 140px); }
+.stop-west  { height: 60px; width: 4px; top: calc(50% - 30px); left: calc(50% - 140px); }
+.stop-east  { height: 60px; width: 4px; top: calc(50% - 30px); right: calc(50% - 140px); }
+
+/* Cars layer */
+.cars { 
+  position: absolute; 
+  inset: 0; 
+  pointer-events: none; 
+  z-index: 1; 
+}
+
+/* Car base style */
+.car {
+  position: absolute;
+  width: 40px;
+  height: 22px;
+  border-radius: 4px;
+  transform-origin: center;
+  z-index: 2;
+  transition: all 0.5s ease;
+}
+
+.car .inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  position: relative;
+  transition: transform 0.5s linear;
+}
+
+/* Car colors by lane */
+.car.lane-0 .inner { background: #ff4d4d; } /* Red */
+.car.lane-1 .inner { background: #4da6ff; } /* Blue */
+
+/* Car details */
+.car .inner::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 3px;
+  height: 6px;
+  background: rgba(255,255,255,0.45);
+  border-radius: 3px;
+}
+
+.car .inner::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 6px;
+  width: 6px;
+  height: 6px;
+  background: #222;
+  border-radius: 50%;
+  box-shadow: 24px 0 0 #222;
+}
+
+/* POSISI AWAL MOBIL - DI LUAR LAYAR */
+.car.north-to-south { 
+  top: -60px; 
+  left: calc(50% - 20px);
+  transform: rotate(0deg);
+}
+
+.car.south-to-north { 
+  top: calc(100% + 60px);
+  left: calc(50% - 20px);
+  transform: rotate(180deg);
+}
+
+.car.west-to-east { 
+  top: calc(50% - 11px);
+  left: -60px;
+  transform: rotate(-90deg);
+}
+
+.car.east-to-west { 
+  top: calc(50% - 11px);
+  left: calc(100% + 60px);
+  transform: rotate(90deg);
+}
+
+/* Lane positioning */
+.car.north-to-south.lane-0 { left: calc(50% - 35px); }
+.car.north-to-south.lane-1 { left: calc(50% + 5px); }
+
+.car.south-to-north.lane-0 { left: calc(50% - 35px); }
+.car.south-to-north.lane-1 { left: calc(50% + 5px); }
+
+.car.west-to-east.lane-0 { top: calc(50% - 25px); }
+.car.west-to-east.lane-1 { top: calc(50% + 5px); }
+
+.car.east-to-west.lane-0 { top: calc(50% - 25px); }
+.car.east-to-west.lane-1 { top: calc(50% + 5px); }
+
+/* POSISI ANTRIAN */
+.car.waiting.north-to-south.pos-0 { top: calc(50% - 160px); }
+.car.waiting.north-to-south.pos-1 { top: calc(50% - 190px); }
+.car.waiting.north-to-south.pos-2 { top: calc(50% - 220px); }
+.car.waiting.north-to-south.pos-3 { top: calc(50% - 250px); }
+
+.car.waiting.south-to-north.pos-0 { top: calc(50% + 140px); }
+.car.waiting.south-to-north.pos-1 { top: calc(50% + 170px); }
+.car.waiting.south-to-north.pos-2 { top: calc(50% + 200px); }
+.car.waiting.south-to-north.pos-3 { top: calc(50% + 230px); }
+
+.car.waiting.west-to-east.pos-0 { left: calc(50% - 160px); }
+.car.waiting.west-to-east.pos-1 { left: calc(50% - 190px); }
+.car.waiting.west-to-east.pos-2 { left: calc(50% - 220px); }
+.car.waiting.west-to-east.pos-3 { left: calc(50% - 250px); }
+
+.car.waiting.east-to-west.pos-0 { left: calc(50% + 140px); }
+.car.waiting.east-to-west.pos-1 { left: calc(50% + 170px); }
+.car.waiting.east-to-west.pos-2 { left: calc(50% + 200px); }
+.car.waiting.east-to-west.pos-3 { left: calc(50% + 230px); }
+
+/* Traffic light styling */
+.traffic {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  z-index: 3;
+}
+
+.traffic .box {
+  width: 40px;
+  background: #222;
+  padding: 6px;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.traffic .pole {
+  width: 5px;
+  height: 36px;
+  background: #444;
+}
+
+.bulb {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #111;
+  box-shadow: inset 0 0 6px rgba(0,0,0,0.6);
+  transition: all 0.3s ease;
+}
+
+.bulb.active.red { 
+  background: #ff4444; 
+  box-shadow: 0 0 12px 3px rgba(255,0,0,0.7);
+}
+.bulb.active.yellow { 
+  background: #ffff44; 
+  box-shadow: 0 0 12px 3px rgba(255,255,0,0.7);
+}
+.bulb.active.green { 
+  background: #44ff44; 
+  box-shadow: 0 0 12px 3px rgba(0,255,0,0.7);
+}
+
+/* Traffic light positions */
+.traffic.north { top: calc(50% - 200px); left: calc(50% + 70px); transform: translateX(-50%); }
+.traffic.east  { top: calc(50% + 70px); right: calc(50% - 200px); transform: translateY(-50%); }
+.traffic.south { bottom: calc(50% - 200px); left: calc(50% - 70px); transform: translateX(-50%); }
+.traffic.west  { top: calc(50% - 70px); left: calc(50% - 200px); transform: translateY(-50%); }
+
+/* Header & controls styling */
+h1 { 
+  margin-bottom: 8px; 
+  font-size: 26px; 
+  color: #333;
+  text-align: center;
+}
+
+.controls { 
+  background: rgba(255,255,255,0.8); 
+  padding: 12px 16px; 
+  border-radius: 8px; 
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
+}
+
+.controls input[type="range"] { 
+  vertical-align: middle; 
+  cursor: pointer;
+}
+
+.controls #dbgStatus { 
+  margin-left: 8px; 
+  font-weight: 600;
+  color: #333;
+}
+
+/* Legend */
+.legend { 
+  text-align: center; 
+  margin-bottom: 20px;
+  background: rgba(255,255,255,0.8);
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.legend h3 {
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.legend p {
+  margin: 5px 0;
+  color: #555;
+}
+
+/* Responsive */
+@media (max-width: 720px) {
+  .intersection { width: 360px; height: 360px; }
+  .road.vertical { width: 90px; left: calc(50% - 45px); }
+  .road.horizontal { height: 90px; top: calc(50% - 45px); }
+  .car { width: 28px; height: 16px; }
+  .traffic .box { width: 36px; padding: 4px; }
+  .bulb { width: 22px; height: 22px; }
+  .stats { gap: 10px; }
+  .stat-label { font-size: 10px; }
+  .stat-item span:last-child { font-size: 16px; }
+}
+
+/* Animation for cars moving */
+.car.moving {
+  z-index: 3;
+}
+
+/* Status indicators */
+#dbgStatus.success { color: green; }
+#dbgStatus.error { color: red; }

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lampu Lalu Lintas - 4 Arah</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Simulasi Lampu Lalu Lintas - 4 Arah</h1>
+
+  <div class="controls">
+    <button id="toggle">Pause</button>
+    <label for="speed">Kecepatan:</label>
+    <input id="speed" type="range" min="0.25" max="2" step="0.25" value="1">
+    <span id="speedValue">1x</span>
+    <div class="debug-controls" style="display:inline-block; margin-left:10px;">
+      <button id="dbgSetNorth">North Green</button>
+      <button id="dbgCheck">Check</button>
+      <button id="dbgSpawn">Spawn Car</button>
+      <span id="dbgStatus" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-item">
+      <span class="stat-label">Total Kendaraan:</span>
+      <span id="totalCars">0</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Dalam Antrian:</span>
+      <span id="queuedCars">0</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Sedang Jalan:</span>
+      <span id="movingCars">0</span>
+    </div>
+  </div>
+
+  <div class="intersection" id="intersection">
+    <!-- Roads -->
+    <div class="road vertical"></div>
+    <div class="road horizontal"></div>
+
+    <!-- Cars layer (vehicles will be appended here by JS) -->
+    <div class="cars" aria-hidden="true"></div>
+
+    <!-- Stop lines -->
+    <div class="stop-line stop-north"></div>
+    <div class="stop-line stop-south"></div>
+    <div class="stop-line stop-west"></div>
+    <div class="stop-line stop-east"></div>
+
+    <!-- Traffic lights -->
+    <div class="traffic light north" data-dir="north">
+      <div class="box">
+        <div class="bulb red" data-color="red"></div>
+        <div class="bulb yellow" data-color="yellow"></div>
+        <div class="bulb green" data-color="green"></div>
+      </div>
+      <div class="pole"></div>
+    </div>
+
+    <div class="traffic light east" data-dir="east">
+      <div class="box">
+        <div class="bulb red" data-color="red"></div>
+        <div class="bulb yellow" data-color="yellow"></div>
+        <div class="bulb green" data-color="green"></div>
+      </div>
+      <div class="pole"></div>
+    </div>
+
+    <div class="traffic light south" data-dir="south">
+      <div class="box">
+        <div class="bulb red" data-color="red"></div>
+        <div class="bulb yellow" data-color="yellow"></div>
+        <div class="bulb green" data-color="green"></div>
+      </div>
+      <div class="pole"></div>
+    </div>
+
+    <div class="traffic light west" data-dir="west">
+      <div class="box">
+        <div class="bulb red" data-color="red"></div>
+        <div class="bulb yellow" data-color="yellow"></div>
+        <div class="bulb green" data-color="green"></div>
+      </div>
+      <div class="pole"></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <h3>Penjelasan</h3>
+    <p><strong>Merah</strong> : Berhenti</p>
+    <p><strong>Kuning</strong> : Siap berhenti / hati-hati</p>
+    <p><strong>Hijau</strong> : Jalan</p>
+    <p><strong>Statistik</strong> : Memantau jumlah kendaraan real-time</p>
+  </div>
+
+  <script src="style.js"></script>
+</body>
+</html>
