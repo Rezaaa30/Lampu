@@ -1,13 +1,403 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lampu Lalu Lintas - 4 Arah</title>
+  <title>Simulasi Lampu Lalu Lintas - 4 Arah</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    /* Additional styling for the environment */
+    .environment {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }                         
+
+    /* Grass areas */
+    .grass {
+      position: absolute;
+      background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+      z-index: 0;
+    }
+
+    .grass.top-left {
+      top: 0;
+      left: 0;
+      width: calc(50% - 70px);
+      height: calc(50% - 70px);
+      border-bottom-right-radius: 8px;
+    }
+
+    .grass.top-right {
+      top: 0;
+      right: 0;
+      width: calc(50% - 70px);
+      height: calc(50% - 70px);
+      border-bottom-left-radius: 8px;
+    }
+
+    .grass.bottom-left {
+      bottom: 0;
+      left: 0;
+      width: calc(50% - 70px);
+      height: calc(50% - 70px);
+      border-top-right-radius: 8px;
+    }
+
+    .grass.bottom-right {
+      bottom: 0;
+      right: 0;
+      width: calc(50% - 70px);
+      height: calc(50% - 70px);
+      border-top-left-radius: 8px;
+    }
+
+    /* Trees */
+    .tree {
+      position: absolute;
+      z-index: 1;
+    }
+
+    .tree::before {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1b5e20 0%, #388e3c 100%);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+
+    .tree::after {
+      content: '';
+      position: absolute;
+      background: #5d4037;
+      border-radius: 2px;
+    }
+
+    .tree-1 {
+      top: 60px;
+      left: 60px;
+    }
+
+    .tree-1::before {
+      width: 40px;
+      height: 40px;
+      top: -20px;
+      left: -20px;
+    }
+
+    .tree-1::after {
+      width: 8px;
+      height: 30px;
+      top: 10px;
+      left: -4px;
+    }
+
+    .tree-2 {
+      top: 60px;
+      right: 60px;
+    }
+
+    .tree-2::before {
+      width: 35px;
+      height: 35px;
+      top: -17px;
+      right: -17px;
+    }
+
+    .tree-2::after {
+      width: 6px;
+      height: 25px;
+      top: 10px;
+      right: -3px;
+    }
+
+    .tree-3 {
+      bottom: 60px;
+      left: 60px;
+    }
+
+    .tree-3::before {
+      width: 45px;
+      height: 45px;
+      bottom: -22px;
+      left: -22px;
+    }
+
+    .tree-3::after {
+      width: 8px;
+      height: 35px;
+      bottom: 10px;
+      left: -4px;
+    }
+
+    .tree-4 {
+      bottom: 60px;
+      right: 60px;
+    }
+
+    .tree-4::before {
+      width: 38px;
+      height: 38px;
+      bottom: -19px;
+      right: -19px;
+    }
+
+    .tree-4::after {
+      width: 7px;
+      height: 28px;
+      bottom: 10px;
+      right: -3px;
+    }
+
+    /* Buildings */
+    .building {
+      position: absolute;
+      background: linear-gradient(135deg, #37474f 0%, #546e7a 100%);
+      border-radius: 4px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      z-index: 1;
+    }
+
+    .building::before {
+      content: '';
+      position: absolute;
+      background: rgba(255,255,255,0.1);
+      border-radius: 2px;
+    }
+
+    .building-1 {
+      top: 40px;
+      left: 40px;
+      width: 80px;
+      height: 120px;
+    }
+
+    .building-1::before {
+      width: 60px;
+      height: 15px;
+      top: 20px;
+      left: 10px;
+      box-shadow: 
+        0 25px 0 rgba(255,255,255,0.1),
+        0 50px 0 rgba(255,255,255,0.1),
+        0 75px 0 rgba(255,255,255,0.1);
+    }
+
+    .building-2 {
+      top: 40px;
+      right: 40px;
+      width: 70px;
+      height: 100px;
+    }
+
+    .building-2::before {
+      width: 50px;
+      height: 12px;
+      top: 15px;
+      right: 10px;
+      box-shadow: 
+        0 20px 0 rgba(255,255,255,0.1),
+        0 40px 0 rgba(255,255,255,0.1),
+        0 60px 0 rgba(255,255,255,0.1);
+    }
+
+    .building-3 {
+      bottom: 40px;
+      left: 40px;
+      width: 90px;
+      height: 110px;
+    }
+
+    .building-3::before {
+      width: 70px;
+      height: 14px;
+      bottom: 18px;
+      left: 10px;
+      box-shadow: 
+        0 -22px 0 rgba(255,255,255,0.1),
+        0 -44px 0 rgba(255,255,255,0.1),
+        0 -66px 0 rgba(255,255,255,0.1);
+    }
+
+    .building-4 {
+      bottom: 40px;
+      right: 40px;
+      width: 75px;
+      height: 95px;
+    }
+
+    .building-4::before {
+      width: 55px;
+      height: 13px;
+      bottom: 16px;
+      right: 10px;
+      box-shadow: 
+        0 -19px 0 rgba(255,255,255,0.1),
+        0 -38px 0 rgba(255,255,255,0.1),
+        0 -57px 0 rgba(255,255,255,0.1);
+    }
+
+    /* Clouds */
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 50px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      z-index: 0;
+      animation: floatCloud 20s linear infinite;
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: '';
+      position: absolute;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 50%;
+    }
+
+    .cloud-1 {
+      width: 60px;
+      height: 25px;
+      top: 80px;
+      left: -100px;
+      animation-delay: 0s;
+    }
+
+    .cloud-1::before {
+      width: 25px;
+      height: 25px;
+      top: -8px;
+      left: 8px;
+    }
+
+    .cloud-1::after {
+      width: 35px;
+      height: 35px;
+      top: -12px;
+      right: 10px;
+    }
+
+    .cloud-2 {
+      width: 80px;
+      height: 30px;
+      top: 120px;
+      left: -150px;
+      animation-delay: 5s;
+    }
+
+    .cloud-2::before {
+      width: 30px;
+      height: 30px;
+      top: -10px;
+      left: 10px;
+    }
+
+    .cloud-2::after {
+      width: 45px;
+      height: 45px;
+      top: -15px;
+      right: 12px;
+    }
+
+    .cloud-3 {
+      width: 70px;
+      height: 28px;
+      top: 180px;
+      left: -120px;
+      animation-delay: 10s;
+    }
+
+    .cloud-3::before {
+      width: 28px;
+      height: 28px;
+      top: -9px;
+      left: 9px;
+    }
+
+    .cloud-3::after {
+      width: 40px;
+      height: 40px;
+      top: -13px;
+      right: 11px;
+    }
+
+    @keyframes floatCloud {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(900px);
+      }
+    }
+
+    /* Road styling adjustments for better contrast with grass */
+    .road {
+      box-shadow: 0 0 0 4px #2e7d32;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 720px) {
+      .grass.top-left,
+      .grass.top-right,
+      .grass.bottom-left,
+      .grass.bottom-right {
+        width: calc(50% - 45px);
+        height: calc(50% - 45px);
+      }
+      
+      .tree-1,
+      .tree-2,
+      .tree-3,
+      .tree-4 {
+        transform: scale(0.7);
+      }
+      
+      .building-1,
+      .building-2,
+      .building-3,
+      .building-4 {
+        transform: scale(0.8);
+      }
+      
+      .cloud {
+        transform: scale(0.7);
+      }
+    }
+
+    /* Additional body styling for a more vibrant look */
+    body {
+      background: linear-gradient(to bottom, #87CEEB, #E0F7FF);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 15px 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      border: 2px solid #4CAF50;
+    }
+
+    h1 {
+      color: #2E7D32;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .subtitle {
+      color: #555;
+      font-size: 16px;
+      margin-top: 5px;
+    }
+  </style>
 </head>
 <body>
-  <h1>Simulasi Lampu Lalu Lintas - 4 Arah</h1>
+  <header>
+    <h1>Simulasi Lampu Lalu Lintas - 4 Arah</h1>
+    <p class="subtitle">Dengan lingkungan yang hidup dan realistis</p>
+  </header>
 
   <div class="controls">
     <button id="toggle">Pause</button>
@@ -38,6 +428,32 @@
   </div>
 
   <div class="intersection" id="intersection">
+    <!-- Environment elements -->
+    <div class="environment">
+      <!-- Grass areas -->
+      <div class="grass top-left"></div>
+      <div class="grass top-right"></div>
+      <div class="grass bottom-left"></div>
+      <div class="grass bottom-right"></div>
+      
+      <!-- Trees -->
+      <div class="tree tree-1"></div>
+      <div class="tree tree-2"></div>
+      <div class="tree tree-3"></div>
+      <div class="tree tree-4"></div>
+      
+      <!-- Buildings -->
+      <div class="building building-1"></div>
+      <div class="building building-2"></div>
+      <div class="building building-3"></div>
+      <div class="building building-4"></div>
+      
+      <!-- Clouds -->
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+      <div class="cloud cloud-3"></div>
+    </div>
+
     <!-- Roads -->
     <div class="road vertical"></div>
     <div class="road horizontal"></div>
@@ -95,6 +511,7 @@
     <p><strong>Kuning</strong> : Siap berhenti / hati-hati</p>
     <p><strong>Hijau</strong> : Jalan</p>
     <p><strong>Statistik</strong> : Memantau jumlah kendaraan real-time</p>
+    <p><strong>Lingkungan</strong> : Dilengkapi dengan rumput, pohon, bangunan, dan awan yang bergerak</p>
   </div>
 
   <script src="style.js"></script>
